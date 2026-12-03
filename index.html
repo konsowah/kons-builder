@@ -901,6 +901,56 @@
             font-size: 12.5px;
         }
 
+
+        /* Free-form Element Selection, Dragging & Resizing in Edit Mode */
+        .free-editable {
+            position: relative;
+        }
+        body.edit-mode-active .free-editable {
+            cursor: grab;
+            outline: 1.5px dashed rgba(37, 99, 235, 0.55);
+            outline-offset: 2px;
+        }
+        body.edit-mode-active .free-editable.selected-element {
+            outline: 2.5px solid #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
+            z-index: 60;
+        }
+        .element-inspector-bar {
+            display: none;
+            position: fixed;
+            bottom: 66px;
+            left: 18px;
+            z-index: 1250;
+            background: #0f172a;
+            color: #ffffff;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 10px 12px;
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.42);
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            max-width: calc(100vw - 36px);
+        }
+        .element-inspector-bar.visible {
+            display: flex;
+        }
+        .inspector-chip-btn {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            border-radius: 7px;
+            padding: 4px 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .inspector-chip-btn:hover {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
     </style>
 </head>
 <body data-template="soft-curve">
@@ -909,6 +959,18 @@
     <button class="stealth-lock" title="إدارة" onclick="openModal('loginModal')">
         <i data-lucide="lock" style="width:14px;"></i>
     </button>
+
+    <!-- ELEMENT INSPECTOR TOOLBAR FOR SELECTED ITEM IN EDIT MODE -->
+    <div id="elementInspectorBar" class="element-inspector-bar">
+        <span id="selectedElemLabel" style="font-size:12px; color:#facc15; font-weight:800;">اختر أي عنصر أو زر</span>
+        <button class="inspector-chip-btn" onclick="nudgeSelected(-24, 0)">← يسار</button>
+        <button class="inspector-chip-btn" onclick="nudgeSelected(24, 0)">يمين →</button>
+        <button class="inspector-chip-btn" onclick="nudgeSelected(0, -20)">↑ أعلى</button>
+        <button class="inspector-chip-btn" onclick="nudgeSelected(0, 20)">↓ أسفل</button>
+        <button class="inspector-chip-btn" onclick="scaleSelected(0.9)">تصغير -</button>
+        <button class="inspector-chip-btn" onclick="scaleSelected(1.1)">تكبير +</button>
+        <button class="inspector-chip-btn" style="background:#7f1d1d; border-color:#ef4444;" onclick="resetSelectedTransform()">إعادة ضبط</button>
+    </div>
 
     <!-- FLOATING EDIT / MOVE BAR -->
     <div id="floatingEditBar" class="floating-edit-bar">
@@ -1418,6 +1480,7 @@
                     section_order: ['hero', 'visual_cats', 'showcases'],
                     showcases: [],
                     active_category_page: null,
+                    element_transforms: {},
                     footer_config: {
                         about_text: '',
                         copyright_text: '',
@@ -1870,15 +1933,130 @@
             }
         }
 
+        let selectedElemKey = null;
+        let dragState = null;
+
+        function getElemTransform(key) {
+            const s = getStore();
+            if (!s.element_transforms) s.element_transforms = {};
+            if (!s.element_transforms[key]) {
+                s.element_transforms[key] = { x: 0, y: 0, scale: 1 };
+            }
+            return s.element_transforms[key];
+        }
+
+        function applyAllElementTransforms() {
+            const s = getStore();
+            const map = s.element_transforms || {};
+            document.querySelectorAll('[data-edit-key]').forEach(el => {
+                const key = el.getAttribute('data-edit-key');
+                const tr = map[key] || { x: 0, y: 0, scale: 1 };
+                el.classList.add('free-editable');
+                el.classList.toggle('selected-element', editMoveMode && selectedElemKey === key);
+                el.style.transform = `translate(${tr.x || 0}px, ${tr.y || 0}px) scale(${tr.scale || 1})`;
+                el.style.transformOrigin = 'center center';
+            });
+            const insp = document.getElementById('elementInspectorBar');
+            if (insp) {
+                insp.classList.toggle('visible', !!(editMoveMode && selectedElemKey));
+                const lbl = document.getElementById('selectedElemLabel');
+                if (lbl && selectedElemKey) {
+                    const activeEl = document.querySelector(`[data-edit-key="${selectedElemKey}"]`);
+                    const title = activeEl?.getAttribute('data-edit-label') || selectedElemKey;
+                    lbl.textContent = `العنصر: ${title}`;
+                }
+            }
+        }
+
+        function selectEditableElement(key, ev) {
+            if (!editMoveMode) return;
+            if (ev) {
+                ev.preventDefault();
+                ev.stopPropagation();
+            }
+            selectedElemKey = key;
+            applyAllElementTransforms();
+        }
+
+        function nudgeSelected(dx, dy) {
+            if (!selectedElemKey) return;
+            const tr = getElemTransform(selectedElemKey);
+            tr.x = (tr.x || 0) + dx;
+            tr.y = (tr.y || 0) + dy;
+            saveState();
+            applyAllElementTransforms();
+        }
+
+        function scaleSelected(factor) {
+            if (!selectedElemKey) return;
+            const tr = getElemTransform(selectedElemKey);
+            const next = Math.min(1.6, Math.max(0.6, Number(((tr.scale || 1) * factor).toFixed(2))));
+            tr.scale = next;
+            saveState();
+            applyAllElementTransforms();
+        }
+
+        function resetSelectedTransform() {
+            if (!selectedElemKey) return;
+            const s = getStore();
+            if (s.element_transforms && s.element_transforms[selectedElemKey]) {
+                delete s.element_transforms[selectedElemKey];
+            }
+            saveState();
+            applyAllElementTransforms();
+            toast('تمت إعادة العنصر لوضعه الأصلي');
+        }
+
+        document.addEventListener('pointerdown', (e) => {
+            if (!editMoveMode) return;
+            const target = e.target.closest('[data-edit-key]');
+            if (!target) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const key = target.getAttribute('data-edit-key');
+            selectedElemKey = key;
+            const tr = getElemTransform(key);
+            dragState = {
+                key,
+                startX: e.clientX,
+                startY: e.clientY,
+                origX: tr.x || 0,
+                origY: tr.y || 0
+            };
+            applyAllElementTransforms();
+        });
+
+        document.addEventListener('pointermove', (e) => {
+            if (!editMoveMode || !dragState) return;
+            const tr = getElemTransform(dragState.key);
+            tr.x = Math.round(dragState.origX + (e.clientX - dragState.startX));
+            tr.y = Math.round(dragState.origY + (e.clientY - dragState.startY));
+            applyAllElementTransforms();
+        });
+
+        document.addEventListener('pointerup', () => {
+            if (!editMoveMode || !dragState) return;
+            dragState = null;
+            saveState();
+        });
+
+        function openStorefrontFromBar() {
+            if (!state.user) return openModal('loginModal');
+            enterAdmin();
+        }
+
         function toggleEditMoveMode() {
             editMoveMode = !editMoveMode;
+            if (!editMoveMode) {
+                selectedElemKey = null;
+                dragState = null;
+                saveState();
+                toast('تم حفظ أماكن وأحجام العناصر');
+            }
             document.body.classList.toggle('edit-mode-active', editMoveMode);
             const lbl = document.getElementById('editMoveBtnLabel');
-            if (lbl) lbl.textContent = editMoveMode ? 'إنهاء التحريك وحفظ الترتيب' : 'تعديل وتحريك العناصر';
-            if (!editMoveMode) {
-                saveState();
-                toast('تم حفظ ترتيب العناصر');
-            }
+            if (lbl) lbl.textContent = editMoveMode ? 'إنهاء التعديل وحفظ' : 'تعديل وتحريك العناصر';
+            applyAllElementTransforms();
         }
 
         function moveStoreSection(secKey, dir) {
@@ -1926,7 +2104,7 @@
                                 ${hasSale ? `<span class="price-was">${p.price} ج.م</span>` : ''}
                             </div>
                         </div>
-                        <button class="btn btn-store ${szClass} ${shpClass}" style="width:100%;" onclick="addToCart('${p.id}')" ${p.stock <= 0 ? 'disabled' : ''}>
+                        <button class="btn btn-store ${szClass} ${shpClass}" style="width:100%;" data-edit-key="btn-cart-${p.id}" data-edit-label="زرار أضف للسلة (${p.name})" onclick="if(editMoveMode){selectEditableElement('btn-cart-${p.id}', event);return;}addToCart('${p.id}')" ${p.stock <= 0 ? 'disabled' : ''}>
                             ${p.stock > 0 ? 'أضف للسلة' : 'غير متوفر'}
                         </button>
                     </div>
@@ -2025,7 +2203,7 @@
                             <section style="margin-top:16px;">
                                 <div class="visual-cats-grid">
                                     ${visualCats.map(c => `
-                                        <div class="visual-cat-card" onclick="openCategoryPage('${c.id}')">
+                                        <div class="visual-cat-card" data-edit-key="cat-card-${c.id}" data-edit-label="كارت قسم (${c.name})" onclick="if(editMoveMode){selectEditableElement('cat-card-${c.id}', event);return;}openCategoryPage('${c.id}')">
                                             <img class="visual-cat-img" src="${c.image_url}" alt="${c.name}">
                                             <div class="visual-cat-title">${c.name}</div>
                                         </div>
@@ -2086,7 +2264,7 @@
                                         ` : `<div class="empty-state">لا توجد منتجات محددة في هذا السكشن.</div>`}
                                         ${hasMore ? `
                                             <div class="showcase-footer-action">
-                                                <button class="btn btn-outline" onclick="toggleShowcaseMore('${sc.id}')">${isExpanded ? 'إظهار أقل' : 'Show More'}</button>
+                                                <button class="btn btn-outline" data-edit-key="btn-more-${sc.id}" data-edit-label="زرار Show More" onclick="if(editMoveMode){selectEditableElement('btn-more-${sc.id}', event);return;}toggleShowcaseMore('${sc.id}')">${isExpanded ? 'إظهار أقل' : 'Show More'}</button>
                                             </div>
                                         ` : ''}
                                     </section>
@@ -2099,6 +2277,7 @@
 
             root.innerHTML = order.map(k => sectionBuilders[k] ? sectionBuilders[k]() : '').join('');
             renderFooter();
+            applyAllElementTransforms();
             lucide.createIcons();
         }
 
