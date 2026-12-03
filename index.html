@@ -1020,14 +1020,27 @@
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button class="btn btn-sm btn-outline" style="color:#fff; border-color:#475569;" onclick="openModal('dbModal')">ربط Supabase</button>
+                <button class="btn btn-sm btn-outline" style="color:#38bdf8; border-color:#38bdf8;" onclick="exitToStore(); editMoveMode = true; document.body.classList.add('edit-mode-active'); document.getElementById('floatingEditBar').classList.add('visible'); const lbl = document.getElementById('editMoveBtnLabel'); if(lbl) lbl.textContent='إنهاء التعديل وحفظ'; applyAllElementTransforms();">تحريك العناصر بالماوس</button>
                 <button class="btn btn-sm btn-outline" style="color:#facc15; border-color:#facc15;" onclick="exitToStore()">معاينة المتجر</button>
                 <button class="btn btn-sm btn-danger" onclick="logoutAdmin()">خروج</button>
             </div>
         </div>
 
-        <aside class="admin-sidebar">
+        <div id="adminStoreLinkBanner" style="grid-column: 1 / -1; background: #eff6ff; border-bottom: 1px solid #bfdbfe; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px;">
+                <strong style="color:#1d4ed8;">رابط متجرك للعملاء:</strong>
+                <code id="topStoreShareUrl" style="background:#ffffff; padding:4px 10px; border-radius:6px; border:1px solid #93c5fd; color:#0f172a; user-select:all;">-</code>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm btn-admin" onclick="copyActiveStoreUrl()">نسخ رابط المتجر</button>
+                <a id="topStoreShareOpenBtn" href="#" target="_blank" class="btn btn-sm btn-outline">فتح صفحة المتجر</a>
+            </div>
+        </div>
+
+                <aside class="admin-sidebar">
             <button class="admin-tab-btn active" onclick="switchTab('t-orders', this)">الطلبات والإحصائيات</button>
             <button class="admin-tab-btn" onclick="switchTab('t-design', this)">التمبلتس والألوان</button>
+            <button class="admin-tab-btn" onclick="switchTab('t-buttons', this)">الزراير</button>
             <button class="admin-tab-btn" onclick="switchTab('t-catalog', this)">الأقسام والمنتجات</button>
             <button class="admin-tab-btn" onclick="switchTab('t-coupons', this)">الكوبونات</button>
             <button class="admin-tab-btn" onclick="switchTab('t-settings', this)">الدفع والشحن والبانر</button>
@@ -1094,20 +1107,26 @@
                 </div>
             </div>
 
+            <!-- DEDICATED BUTTONS CATEGORY TAB -->
+            <div id="t-buttons" class="admin-panel">
                 <div class="admin-card">
-                    <h4>4. تخصيص شكل وحجم زرار الشراء (أضف للسلة)</h4>
+                    <h4>الزراير — ألوان وشكل وحجم أزرار المتجر</h4>
+                    <div class="colors-grid" style="margin-bottom:14px;">
+                        <div class="color-box"><label>لون خلفية الزرار</label><input type="color" id="cBtnBgTab" oninput="syncBtnFullStyle()"></div>
+                        <div class="color-box"><label>لون خط الزرار</label><input type="color" id="cBtnTxtTab" oninput="syncBtnFullStyle()"></div>
+                    </div>
                     <div class="form-grid">
                         <div class="form-group">
                             <label>حجم الزرار</label>
-                            <select id="inpBtnSize" class="form-control" onchange="syncBtnStyle()">
+                            <select id="inpBtnSize" class="form-control" onchange="syncBtnFullStyle()">
                                 <option value="sm">صغير (Small)</option>
                                 <option value="md" selected>متوسط (Medium)</option>
                                 <option value="lg">كبير (Large)</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>حواف الزرار (مستقلة عن شكل التمبلت)</label>
-                            <select id="inpBtnShape" class="form-control" onchange="syncBtnStyle()">
+                            <label>حواف الزرار</label>
+                            <select id="inpBtnShape" class="form-control" onchange="syncBtnFullStyle()">
                                 <option value="inherit">يتبع التمبلت الحالي</option>
                                 <option value="square">مربع حاد (0px)</option>
                                 <option value="soft">كيرف خفيف (8px)</option>
@@ -1530,7 +1549,10 @@
             const storeParam = (params.get('store') || '').trim().toLowerCase();
             if (storeParam) {
                 const matched = state.stores.find(st => (st.slug || '').toLowerCase() === storeParam || st.id.toLowerCase() === storeParam);
-                if (matched) state.activeStoreId = matched.id;
+                if (matched) {
+                    state.activeStoreId = matched.id;
+                    state.user = null;
+                }
             }
             const url = localStorage.getItem('storeforge_v3_sb_url');
             const key = localStorage.getItem('storeforge_v3_sb_key');
@@ -1754,8 +1776,12 @@
                 st.owner_email.toLowerCase() === email && st.owner_password === pass
             );
             if (clientStore) {
+                if (!clientStore.slug) {
+                    clientStore.slug = clientStore.id;
+                }
                 state.activeStoreId = clientStore.id;
                 state.user = { email, role: 'client', storeId: clientStore.id };
+                saveState();
                 enterAdmin();
                 return;
             }
@@ -2041,6 +2067,14 @@
         });
 
         function openStorefrontFromBar() {
+            editMoveMode = false;
+            selectedElemKey = null;
+            dragState = null;
+            document.body.classList.remove('edit-mode-active');
+            const insp = document.getElementById('elementInspectorBar');
+            if (insp) insp.classList.remove('visible');
+            const editBar = document.getElementById('floatingEditBar');
+            if (editBar) editBar.classList.remove('visible');
             if (!state.user) return openModal('loginModal');
             enterAdmin();
         }
@@ -2135,8 +2169,8 @@
             const s = getStore();
             const root = document.getElementById('storefrontSections');
             const editBar = document.getElementById('floatingEditBar');
-            if (editBar) {
-                editBar.classList.toggle('visible', !!state.user);
+            if (editBar && !editMoveMode) {
+                editBar.classList.remove('visible');
             }
 
             // If user clicked a category image card, open a dedicated Category Products Page view
@@ -2357,6 +2391,8 @@
 
             document.getElementById('inpBtnSize').value = s.btn_size || 'md';
             document.getElementById('inpBtnShape').value = s.btn_shape || 'inherit';
+            if (document.getElementById('cBtnBgTab')) document.getElementById('cBtnBgTab').value = s.btn_bg_color;
+            if (document.getElementById('cBtnTxtTab')) document.getElementById('cBtnTxtTab').value = s.btn_text_color;
             document.getElementById('inpName').value = s.name;
             document.getElementById('inpLogo').value = s.logo_url;
             document.getElementById('inpFont').value = s.font_family;
@@ -2392,14 +2428,18 @@
                 </span>
             `).join('');
 
-            // Active Store Link
+            // Active Store Link (both in top banner and accounts tab)
+            const fullUrl = getStoreLink(s);
             const linkTxt = document.getElementById('activeStoreUrlText');
             const linkHref = document.getElementById('activeStoreOpenLink');
             if (linkTxt && linkHref) {
-                const fullUrl = getStoreLink(s);
                 linkTxt.textContent = fullUrl;
                 linkHref.href = fullUrl;
             }
+            const topUrlEl = document.getElementById('topStoreShareUrl');
+            const topOpenEl = document.getElementById('topStoreShareOpenBtn');
+            if (topUrlEl) topUrlEl.textContent = fullUrl;
+            if (topOpenEl) topOpenEl.href = fullUrl;
 
             // Showcase Product Picker & Existing Showcases List
             const pickerEl = document.getElementById('scProductPicker');
@@ -2552,7 +2592,29 @@
             toast('تم حفظ ونشر التعديلات');
         }
 
+        function syncBtnFullStyle() {
+            const s = getStore();
+            const bgEl = document.getElementById('cBtnBgTab');
+            const txtEl = document.getElementById('cBtnTxtTab');
+            if (bgEl) {
+                s.btn_bg_color = bgEl.value;
+                document.getElementById('cBtnBg').value = bgEl.value;
+            }
+            if (txtEl) {
+                s.btn_text_color = txtEl.value;
+                document.getElementById('cBtnTxt').value = txtEl.value;
+            }
+            s.btn_size = document.getElementById('inpBtnSize').value || 'md';
+            s.btn_shape = document.getElementById('inpBtnShape').value || 'inherit';
+            applyTheme();
+            renderStore();
+        }
+
         function syncBtnStyle() {
+            syncBtnFullStyle();
+        }
+
+        function _old_syncBtnStyle() {
             const s = getStore();
             s.btn_size = document.getElementById('inpBtnSize').value || 'md';
             s.btn_shape = document.getElementById('inpBtnShape').value || 'inherit';
