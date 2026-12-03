@@ -471,8 +471,8 @@
             padding: 20px;
             overflow-y: auto;
         }
-        .admin-panel { display: none; }
-        .admin-panel.active { display: block; }
+        .admin-panel { display: none !important; }
+        .admin-panel.active { display: block !important; }
         .admin-card {
             background: #ffffff;
             border: 1px solid #e2e8f0;
@@ -784,6 +784,123 @@
             font-size: 12.5px;
             opacity: 0.75;
         }
+
+        /* Floating Edit & Move Mode Bar on Storefront */
+        .floating-edit-bar {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            z-index: 1200;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.92);
+            color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 999px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(8px);
+        }
+        .floating-edit-bar.visible { display: inline-flex; }
+
+        .movable-section {
+            position: relative;
+            transition: transform 0.2s ease, outline 0.2s ease;
+        }
+        body.edit-mode-active .movable-section {
+            outline: 2px dashed #2563eb;
+            border-radius: var(--radius);
+            padding: 8px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            background: rgba(37, 99, 235, 0.03);
+        }
+        .section-move-controls {
+            display: none;
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            z-index: 50;
+            gap: 5px;
+            background: #0f172a;
+            color: #fff;
+            padding: 4px 6px;
+            border-radius: 8px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+        }
+        body.edit-mode-active .section-move-controls {
+            display: inline-flex;
+        }
+        .move-mini-btn {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .move-mini-btn:hover {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
+        /* Custom Showcase Sections (Title + Subtitle + Selected Products + Show More) */
+        .showcase-block {
+            padding: 22px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .showcase-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .showcase-title {
+            font-size: clamp(19px, 2.5vw, 26px);
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .showcase-subtitle {
+            font-size: 13.5px;
+            opacity: 0.78;
+            margin-top: 3px;
+        }
+        .showcase-footer-action {
+            margin-top: 16px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Dedicated Category Products Page Banner */
+        .cat-page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 16px 18px;
+            margin: 18px 0 14px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+        }
+
+        .store-link-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+        }
+
     </style>
 </head>
 <body data-template="soft-curve">
@@ -792,6 +909,14 @@
     <button class="stealth-lock" title="إدارة" onclick="openModal('loginModal')">
         <i data-lucide="lock" style="width:14px;"></i>
     </button>
+
+    <!-- FLOATING EDIT / MOVE BAR -->
+    <div id="floatingEditBar" class="floating-edit-bar">
+        <button class="btn btn-sm btn-admin" onclick="toggleEditMoveMode()">
+            <span id="editMoveBtnLabel">تعديل وتحريك العناصر</span>
+        </button>
+        <button class="btn btn-sm btn-outline" style="color:#facc15; border-color:#facc15;" onclick="openStorefrontFromBar()">لوحة التحكم</button>
+    </div>
 
     <!-- ===================================================================== -->
     <!-- 1. STOREFRONT VIEW                                                    -->
@@ -945,6 +1070,21 @@
                 </div>
 
                 <div class="admin-card">
+                    <h4>سكاشن المنتجات المخصصة (Title + جملة تعريفية + اختيار منتجات محددة + زر Show More)</h4>
+                    <div class="form-grid">
+                        <div class="form-group"><label>العنوان الرئيسي (Title) *</label><input type="text" id="scTitle" class="form-control" placeholder="مثال: الأكثر مبيعاً أو تشكيلة الشتاء"></div>
+                        <div class="form-group"><label>جملة صغيرة تحت العنوان</label><input type="text" id="scSubtitle" class="form-control" placeholder="مثال: مختارات مميزة تناسب ذوقك"></div>
+                        <div class="form-group"><label>عدد المنتجات الظاهرة قبل Show More</label><input type="number" id="scInitialCount" class="form-control" value="4" min="1"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>اختر المنتجات التي ستظهر في هذا السكشن (اتركه فارغاً لعرض كل المنتجات)</label>
+                        <div id="scProductPicker" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:8px; max-height:170px; overflow-y:auto; padding:8px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc;"></div>
+                    </div>
+                    <button class="btn btn-admin" onclick="addShowcaseSection()">+ إضافة سكشن للواجهة</button>
+                    <div id="showcasesAdminList" style="margin-top:14px;"></div>
+                </div>
+
+                <div class="admin-card">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                         <h4 style="margin:0;">المنتجات</h4>
                         <button class="btn btn-admin btn-sm" onclick="openProdModal()">+ إضافة منتج</button>
@@ -1023,7 +1163,6 @@
                     </div>
                     <div id="zonesList"></div>
                 </div>
-            </div>
 
                 <div class="admin-card">
                     <h4>بناء الفوتر (Footer) وإضافة أي عناصر أو أقسام أو سوشيال ميديا</h4>
@@ -1069,6 +1208,15 @@
 
             <!-- ACCOUNTS SIGN UP & PASSWORD RESET -->
             <div id="t-accounts" class="admin-panel">
+                <div class="admin-card">
+                    <h4>رابط المتجر الخاص بالعميل الحالي</h4>
+                    <div class="store-link-box">
+                        <span>رابط المتجر المباشر:</span>
+                        <code id="activeStoreUrlText">-</code>
+                        <button class="btn btn-sm btn-outline" onclick="copyActiveStoreUrl()">نسخ الرابط</button>
+                        <a id="activeStoreOpenLink" href="#" target="_blank" class="btn btn-sm btn-admin">فتح رابط المتجر</a>
+                    </div>
+                </div>
                 <div class="admin-card">
                     <h4>إنشاء حساب عميل جديد (بواسطة الأدمن فقط)</h4>
                     <div class="form-grid">
@@ -1267,6 +1415,9 @@
                     btn_size: 'md',
                     btn_shape: 'inherit',
                     font_family: 'Cairo',
+                    section_order: ['hero', 'visual_cats', 'showcases'],
+                    showcases: [],
+                    active_category_page: null,
                     footer_config: {
                         about_text: '',
                         copyright_text: '',
@@ -1311,6 +1462,12 @@
                     if (p.stores?.length) state.stores = p.stores;
                     if (p.activeStoreId) state.activeStoreId = p.activeStoreId;
                 } catch (e) {}
+            }
+            const params = new URLSearchParams(window.location.search);
+            const storeParam = (params.get('store') || '').trim().toLowerCase();
+            if (storeParam) {
+                const matched = state.stores.find(st => (st.slug || '').toLowerCase() === storeParam || st.id.toLowerCase() === storeParam);
+                if (matched) state.activeStoreId = matched.id;
             }
             const url = localStorage.getItem('storeforge_v3_sb_url');
             const key = localStorage.getItem('storeforge_v3_sb_key');
@@ -1696,190 +1853,264 @@
             return map[type] || 'share-2';
         }
 
-        function renderStore() {
+        let expandedShowcases = {};
+        let editMoveMode = false;
+
+        function getStoreLink(st) {
+            const base = window.location.href.split('?')[0];
+            return `${base}?store=${encodeURIComponent(st.slug || st.id)}`;
+        }
+
+        function copyActiveStoreUrl() {
+            const url = getStoreLink(getStore());
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => toast('تم نسخ رابط المتجر'));
+            } else {
+                prompt('انسخ رابط المتجر:', url);
+            }
+        }
+
+        function toggleEditMoveMode() {
+            editMoveMode = !editMoveMode;
+            document.body.classList.toggle('edit-mode-active', editMoveMode);
+            const lbl = document.getElementById('editMoveBtnLabel');
+            if (lbl) lbl.textContent = editMoveMode ? 'إنهاء التحريك وحفظ الترتيب' : 'تعديل وتحريك العناصر';
+            if (!editMoveMode) {
+                saveState();
+                toast('تم حفظ ترتيب العناصر');
+            }
+        }
+
+        function moveStoreSection(secKey, dir) {
             const s = getStore();
-            const root = document.getElementById('storefrontSections');
-            let html = '';
-
-            if (s.hero_title || s.hero_subtitle || s.hero_image_url) {
-                html += `
-                    <section class="hero-section" style="${s.hero_image_url ? `background-image:url('${s.hero_image_url}')` : `background:var(--primary)`}">
-                        <div class="hero-overlay"></div>
-                        <div class="hero-content">
-                            ${s.hero_title ? `<h1>${s.hero_title}</h1>` : ''}
-                            ${s.hero_subtitle ? `<p>${s.hero_subtitle}</p>` : ''}
-                        </div>
-                    </section>
-                `;
+            if (!Array.isArray(s.section_order) || !s.section_order.length) {
+                s.section_order = ['hero', 'visual_cats', 'showcases'];
             }
+            const idx = s.section_order.indexOf(secKey);
+            if (idx === -1) return;
+            const targetIdx = idx + dir;
+            if (targetIdx < 0 || targetIdx >= s.section_order.length) return;
+            const tmp = s.section_order[idx];
+            s.section_order[idx] = s.section_order[targetIdx];
+            s.section_order[targetIdx] = tmp;
+            saveState();
+            renderStore();
+        }
 
-            const visualCats = s.categories.filter(c => c.image_url);
-            if (visualCats.length) {
-                html += `
-                    <section style="margin-top:14px;">
-                        <div class="visual-cats-grid">
-                            ${visualCats.map(c => `
-                                <div class="visual-cat-card ${state.selectedCategory === c.id && !state.onlySale ? 'active' : ''}" onclick="selectCategory('${c.id}')">
-                                    <img class="visual-cat-img" src="${c.image_url}" alt="${c.name}">
-                                    <div class="visual-cat-title">${c.name}</div>
-                                </div>
-                            `).join('')}
-                        </div>
-                    </section>
-                `;
-            }
-
-            const filtered = s.products.filter(p => {
-                const matchCat = state.selectedCategory === 'all' || p.category_id === state.selectedCategory;
-                const matchSale = !state.onlySale || (p.sale_price && Number(p.sale_price) < Number(p.price));
-                return matchCat && matchSale;
-            });
-
+        function renderProductCardHtml(p, s) {
+            const cat = s.categories.find(c => c.id === p.category_id);
+            const hasSale = p.sale_price && Number(p.sale_price) < Number(p.price);
+            const pct = hasSale ? Math.max(1, Math.round(((Number(p.price) - Number(p.sale_price)) / Number(p.price)) * 100)) : 0;
+            const badgeText = hasSale ? (p.sale_badge_text && p.sale_badge_text.trim() ? p.sale_badge_text.trim() : `Sale -${pct}%`) : '';
+            const imgs = getProductImages(p);
             const szClass = 'btn-sz-' + (s.btn_size || 'md');
             const shpClass = (s.btn_shape && s.btn_shape !== 'inherit') ? ('btn-shp-' + s.btn_shape) : '';
 
-            html += `
-                <section class="catalog-section">
-                    <div class="filter-toolbar">
-                        <div class="categories-row">
-                            <button class="cat-chip ${state.selectedCategory === 'all' && !state.onlySale ? 'active' : ''}" onclick="selectCategory('all')">الكل</button>
-                            ${s.categories.map(c => `
-                                <button class="cat-chip ${state.selectedCategory === c.id && !state.onlySale ? 'active' : ''}" onclick="selectCategory('${c.id}')">${c.name}</button>
-                            `).join('')}
-                            <button class="cat-chip ${state.onlySale ? 'active' : ''}" onclick="toggleSaleFilter()">عروض Sale</button>
-                        </div>
+            return `
+                <div class="product-card">
+                    <div class="product-img-wrap">
+                        ${imgs.length ? `<img id="prodMainImg-${p.id}" src="${imgs[0]}" alt="${p.name}">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:0.4;">بدون صورة</div>`}
+                        ${hasSale ? `<span class="sale-tag">${badgeText}</span>` : ''}
                     </div>
-
-                    ${filtered.length ? `
-                        <div class="products-grid">
-                            ${filtered.map(p => {
-                                const cat = s.categories.find(c => c.id === p.category_id);
-                                const hasSale = p.sale_price && Number(p.sale_price) < Number(p.price);
-                                const pct = hasSale ? Math.max(1, Math.round(((Number(p.price) - Number(p.sale_price)) / Number(p.price)) * 100)) : 0;
-                                const badgeText = hasSale ? (p.sale_badge_text && p.sale_badge_text.trim() ? p.sale_badge_text.trim() : `Sale -${pct}%`) : '';
-                                const imgs = getProductImages(p);
-                                return `
-                                    <div class="product-card">
-                                        <div class="product-img-wrap">
-                                            ${imgs.length ? `<img id="prodMainImg-${p.id}" src="${imgs[0]}" alt="${p.name}">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:0.4;">بدون صورة</div>`}
-                                            ${hasSale ? `<span class="sale-tag">${badgeText}</span>` : ''}
-                                        </div>
-                                        <div class="product-body">
-                                            <div>
-                                                ${imgs.length > 1 ? `
-                                                    <div class="product-thumbs-bar">
-                                                        ${imgs.map((u, idx) => `<img src="${u}" class="product-thumb-dot thumb-dot-${p.id} ${idx === 0 ? 'active' : ''}" onclick="setProdActiveImg('${p.id}', ${idx})" alt="">`).join('')}
-                                                    </div>
-                                                ` : ''}
-                                                ${cat ? `<div class="product-cat-label">${cat.name}</div>` : ''}
-                                                <div class="product-name">${p.name}</div>
-                                                <div class="product-price-row">
-                                                    <span class="price-now">${hasSale ? p.sale_price : p.price} ج.م</span>
-                                                    ${hasSale ? `<span class="price-was">${p.price} ج.م</span>` : ''}
-                                                </div>
-                                            </div>
-                                            <button class="btn btn-store ${szClass} ${shpClass}" style="width:100%;" onclick="addToCart('${p.id}')" ${p.stock <= 0 ? 'disabled' : ''}>
-                                                ${p.stock > 0 ? 'أضف للسلة' : 'غير متوفر'}
-                                            </button>
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    ` : `<div class="empty-state">لا توجد منتجات مضافة في هذا القسم حالياً.</div>`}
-                </section>
-            `;
-
-            root.innerHTML = html;
-            renderFooter();
-            lucide.createIcons();
-        }
-
-        function renderFooter() {
-            const s = getStore();
-            const fc = s.footer_config || {};
-            const footerEl = document.getElementById('storefrontFooter');
-            if (!footerEl) return;
-
-            const blocks = Array.isArray(fc.blocks) ? fc.blocks : [];
-            const socials = Array.isArray(fc.socials) ? fc.socials : [];
-            const showCats = fc.show_categories !== false && s.categories.length > 0;
-            const hasContent = !!(fc.about_text || fc.copyright_text || showCats || blocks.length || socials.length);
-
-            if (!hasContent) {
-                footerEl.style.display = 'none';
-                footerEl.innerHTML = '';
-                return;
-            }
-
-            footerEl.style.display = 'block';
-            let colsHtml = '';
-
-            if (fc.about_text || socials.length) {
-                colsHtml += `
-                    <div class="footer-col">
-                        <h4>${s.name || 'المتجر'}</h4>
-                        ${fc.about_text ? `<p style="font-size:13px; line-height:1.7; opacity:0.85;">${fc.about_text}</p>` : ''}
-                        ${socials.length ? `
-                            <div class="social-links-row">
-                                ${socials.map(sc => `
-                                    <a href="${sc.url || '#'}" target="_blank" rel="noopener" class="social-icon-btn">
-                                        <i data-lucide="${getSocialIconName(sc.type)}" style="width:15px;height:15px;"></i>
-                                        <span>${sc.label || sc.type}</span>
-                                    </a>
-                                `).join('')}
+                    <div class="product-body">
+                        <div>
+                            ${imgs.length > 1 ? `
+                                <div class="product-thumbs-bar">
+                                    ${imgs.map((u, idx) => `<img src="${u}" class="product-thumb-dot thumb-dot-${p.id} ${idx === 0 ? 'active' : ''}" onclick="setProdActiveImg('${p.id}', ${idx})" alt="">`).join('')}
+                                </div>
+                            ` : ''}
+                            ${cat ? `<div class="product-cat-label">${cat.name}</div>` : ''}
+                            <div class="product-name">${p.name}</div>
+                            <div class="product-price-row">
+                                <span class="price-now">${hasSale ? p.sale_price : p.price} ج.م</span>
+                                ${hasSale ? `<span class="price-was">${p.price} ج.م</span>` : ''}
                             </div>
-                        ` : ''}
+                        </div>
+                        <button class="btn btn-store ${szClass} ${shpClass}" style="width:100%;" onclick="addToCart('${p.id}')" ${p.stock <= 0 ? 'disabled' : ''}>
+                            ${p.stock > 0 ? 'أضف للسلة' : 'غير متوفر'}
+                        </button>
                     </div>
-                `;
-            }
-
-            if (showCats) {
-                colsHtml += `
-                    <div class="footer-col">
-                        <h4>الأقسام</h4>
-                        <ul class="footer-list">
-                            <li><button onclick="selectCategory('all'); window.scrollTo({top:0,behavior:'smooth'})">جميع المنتجات</button></li>
-                            ${s.categories.map(c => `
-                                <li><button onclick="selectCategory('${c.id}'); window.scrollTo({top:0,behavior:'smooth'})">${c.name}</button></li>
-                            `).join('')}
-                        </ul>
-                    </div>
-                `;
-            }
-
-            blocks.forEach(b => {
-                const lines = (b.items || []).map(line => {
-                    const parts = line.split('|');
-                    const txt = (parts[0] || '').trim();
-                    const href = (parts[1] || '').trim();
-                    if (!txt) return '';
-                    return href ? `<li><a href="${href}" target="_blank" rel="noopener">${txt}</a></li>` : `<li><span>${txt}</span></li>`;
-                }).filter(Boolean).join('');
-
-                colsHtml += `
-                    <div class="footer-col">
-                        <h4>${b.title}</h4>
-                        <ul class="footer-list">${lines}</ul>
-                    </div>
-                `;
-            });
-
-            footerEl.innerHTML = `
-                <div class="container">
-                    <div class="footer-grid">${colsHtml}</div>
-                    ${fc.copyright_text ? `<div class="footer-bottom">${fc.copyright_text}</div>` : ''}
                 </div>
             `;
         }
 
+        function openCategoryPage(catId) {
+            const s = getStore();
+            if (catId === 'all') {
+                s.active_category_page = null;
+                state.selectedCategory = 'all';
+                renderStore();
+                return;
+            }
+            s.active_category_page = catId;
+            state.selectedCategory = catId;
+            renderStore();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleShowcaseMore(scId) {
+            expandedShowcases[scId] = !expandedShowcases[scId];
+            renderStore();
+        }
+
+        function renderStore() {
+            const s = getStore();
+            const root = document.getElementById('storefrontSections');
+            const editBar = document.getElementById('floatingEditBar');
+            if (editBar) {
+                editBar.classList.toggle('visible', !!state.user);
+            }
+
+            // If user clicked a category image card, open a dedicated Category Products Page view
+            if (s.active_category_page) {
+                const activeCat = s.categories.find(c => c.id === s.active_category_page);
+                const catProducts = s.products.filter(p => p.category_id === s.active_category_page);
+                root.innerHTML = `
+                    <section class="catalog-section">
+                        <div class="cat-page-header">
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                ${activeCat?.image_url ? `<img src="${activeCat.image_url}" alt="${activeCat.name}" style="width:54px;height:54px;object-fit:cover;border-radius:var(--radius);">` : ''}
+                                <div>
+                                    <h2 style="font-size:22px; font-weight:800;">${activeCat ? activeCat.name : 'منتجات القسم'}</h2>
+                                    <small style="opacity:0.7;">${catProducts.length} منتج متاح في هذا القسم</small>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline" onclick="openCategoryPage('all')">← العودة لصفحة المتجر الرئيسية</button>
+                        </div>
+
+                        ${catProducts.length ? `
+                            <div class="products-grid">
+                                ${catProducts.map(p => renderProductCardHtml(p, s)).join('')}
+                            </div>
+                        ` : `<div class="empty-state">لا توجد منتجات في هذا القسم حالياً.</div>`}
+                    </section>
+                `;
+                renderFooter();
+                lucide.createIcons();
+                return;
+            }
+
+            const order = Array.isArray(s.section_order) && s.section_order.length
+                ? s.section_order
+                : ['hero', 'visual_cats', 'showcases'];
+
+            const sectionBuilders = {
+                hero: () => {
+                    if (!(s.hero_title || s.hero_subtitle || s.hero_image_url)) return '';
+                    return `
+                        <div class="movable-section" data-sec="hero">
+                            <div class="section-move-controls">
+                                <button class="move-mini-btn" onclick="moveStoreSection('hero', -1)">▲ للأعلى</button>
+                                <button class="move-mini-btn" onclick="moveStoreSection('hero', 1)">▼ للأسفل</button>
+                            </div>
+                            <section class="hero-section" style="${s.hero_image_url ? `background-image:url('${s.hero_image_url}')` : `background:var(--primary)`}">
+                                <div class="hero-overlay"></div>
+                                <div class="hero-content">
+                                    ${s.hero_title ? `<h1>${s.hero_title}</h1>` : ''}
+                                    ${s.hero_subtitle ? `<p>${s.hero_subtitle}</p>` : ''}
+                                </div>
+                            </section>
+                        </div>
+                    `;
+                },
+                visual_cats: () => {
+                    const visualCats = s.categories.filter(c => c.image_url);
+                    if (!visualCats.length) return '';
+                    return `
+                        <div class="movable-section" data-sec="visual_cats">
+                            <div class="section-move-controls">
+                                <button class="move-mini-btn" onclick="moveStoreSection('visual_cats', -1)">▲ للأعلى</button>
+                                <button class="move-mini-btn" onclick="moveStoreSection('visual_cats', 1)">▼ للأسفل</button>
+                            </div>
+                            <section style="margin-top:16px;">
+                                <div class="visual-cats-grid">
+                                    ${visualCats.map(c => `
+                                        <div class="visual-cat-card" onclick="openCategoryPage('${c.id}')">
+                                            <img class="visual-cat-img" src="${c.image_url}" alt="${c.name}">
+                                            <div class="visual-cat-title">${c.name}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </section>
+                        </div>
+                    `;
+                },
+                showcases: () => {
+                    const showcases = Array.isArray(s.showcases) ? s.showcases : [];
+                    if (!showcases.length) {
+                        return `
+                            <div class="movable-section" data-sec="showcases">
+                                <div class="section-move-controls">
+                                    <button class="move-mini-btn" onclick="moveStoreSection('showcases', -1)">▲ للأعلى</button>
+                                    <button class="move-mini-btn" onclick="moveStoreSection('showcases', 1)">▼ للأسفل</button>
+                                </div>
+                                <section class="catalog-section">
+                                    ${s.products.length ? `
+                                        <div class="products-grid">
+                                            ${s.products.map(p => renderProductCardHtml(p, s)).join('')}
+                                        </div>
+                                    ` : `<div class="empty-state">أضف منتجات وسكاشن مخصصة من لوحة التحكم لتظهر هنا.</div>`}
+                                </section>
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="movable-section" data-sec="showcases">
+                            <div class="section-move-controls">
+                                <button class="move-mini-btn" onclick="moveStoreSection('showcases', -1)">▲ للأعلى</button>
+                                <button class="move-mini-btn" onclick="moveStoreSection('showcases', 1)">▼ للأسفل</button>
+                            </div>
+                            ${showcases.map(sc => {
+                                const selectedIds = Array.isArray(sc.product_ids) ? sc.product_ids : [];
+                                const pool = selectedIds.length
+                                    ? s.products.filter(p => selectedIds.includes(p.id))
+                                    : s.products;
+                                const initLimit = Math.max(1, Number(sc.initial_count || 4));
+                                const isExpanded = !!expandedShowcases[sc.id];
+                                const visibleProds = isExpanded ? pool : pool.slice(0, initLimit);
+                                const hasMore = pool.length > initLimit;
+
+                                return `
+                                    <section class="showcase-block">
+                                        <div class="showcase-header">
+                                            <div>
+                                                <h2 class="showcase-title">${sc.title || ''}</h2>
+                                                ${sc.subtitle ? `<p class="showcase-subtitle">${sc.subtitle}</p>` : ''}
+                                            </div>
+                                        </div>
+                                        ${visibleProds.length ? `
+                                            <div class="products-grid">
+                                                ${visibleProds.map(p => renderProductCardHtml(p, s)).join('')}
+                                            </div>
+                                        ` : `<div class="empty-state">لا توجد منتجات محددة في هذا السكشن.</div>`}
+                                        ${hasMore ? `
+                                            <div class="showcase-footer-action">
+                                                <button class="btn btn-outline" onclick="toggleShowcaseMore('${sc.id}')">${isExpanded ? 'إظهار أقل' : 'Show More'}</button>
+                                            </div>
+                                        ` : ''}
+                                    </section>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                }
+            };
+
+            root.innerHTML = order.map(k => sectionBuilders[k] ? sectionBuilders[k]() : '').join('');
+            renderFooter();
+            lucide.createIcons();
+        }
+
         function selectCategory(catId) {
+            getStore().active_category_page = catId === 'all' ? null : catId;
             state.onlySale = false;
             state.selectedCategory = catId;
             renderStore();
         }
 
         function toggleSaleFilter() {
+            getStore().active_category_page = null;
             state.onlySale = !state.onlySale;
             if (state.onlySale) state.selectedCategory = 'all';
             renderStore();
@@ -1981,6 +2212,33 @@
                     ${c.name} <button style="border:none;background:none;color:#dc2626;cursor:pointer;font-weight:bold;" onclick="delCat('${c.id}')">✕</button>
                 </span>
             `).join('');
+
+            // Active Store Link
+            const linkTxt = document.getElementById('activeStoreUrlText');
+            const linkHref = document.getElementById('activeStoreOpenLink');
+            if (linkTxt && linkHref) {
+                const fullUrl = getStoreLink(s);
+                linkTxt.textContent = fullUrl;
+                linkHref.href = fullUrl;
+            }
+
+            // Showcase Product Picker & Existing Showcases List
+            const pickerEl = document.getElementById('scProductPicker');
+            if (pickerEl) {
+                pickerEl.innerHTML = s.products.length
+                    ? s.products.map(p => `<label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;"><input type="checkbox" class="sc-prod-chk" value="${p.id}"> <span>${p.name}</span></label>`).join('')
+                    : '<span style="font-size:12px;color:#64748b;">أضف منتجات أولاً</span>';
+            }
+            const scListEl = document.getElementById('showcasesAdminList');
+            if (scListEl) {
+                const list = Array.isArray(s.showcases) ? s.showcases : [];
+                scListEl.innerHTML = list.map(sc => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px;">
+                        <div><strong>${sc.title}</strong> — <small>${(sc.product_ids || []).length ? (sc.product_ids || []).length + ' منتج محدد' : 'كل المنتجات'}</small></div>
+                        <button class="btn btn-sm btn-danger" onclick="delShowcaseSection('${sc.id}')">حذف</button>
+                    </div>
+                `).join('');
+            }
 
             // Products
             document.getElementById('prodsBody').innerHTML = s.products.map(p => {
@@ -2258,6 +2516,36 @@
             saveState();
             renderAdmin();
             renderFooter();
+        }
+
+
+        function addShowcaseSection() {
+            const s = getStore();
+            if (!Array.isArray(s.showcases)) s.showcases = [];
+            const title = document.getElementById('scTitle').value.trim();
+            const subtitle = document.getElementById('scSubtitle').value.trim();
+            const initialCount = Math.max(1, Number(document.getElementById('scInitialCount').value || 4));
+            const productIds = Array.from(document.querySelectorAll('.sc-prod-chk:checked')).map(el => el.value);
+            if (!title) return toast('اكتب عنوان السكشن (Title)');
+            s.showcases.push({
+                id: 'sc-' + Date.now(),
+                title,
+                subtitle,
+                initial_count: initialCount,
+                product_ids: productIds
+            });
+            document.getElementById('scTitle').value = '';
+            document.getElementById('scSubtitle').value = '';
+            saveState();
+            renderAdmin();
+            toast('تم إضافة السكشن');
+        }
+
+        function delShowcaseSection(id) {
+            const s = getStore();
+            s.showcases = (s.showcases || []).filter(sc => sc.id !== id);
+            saveState();
+            renderAdmin();
         }
 
         function delProd(id) {
