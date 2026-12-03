@@ -281,24 +281,46 @@
             border-radius: 20px;
         }
 
-        /* T5: 3D Elevated Cards (كروت ثري دي بارزة) */
+        /* T5: True Extruded 3D Cards (تجسيم ثلاثي الأبعاد حقيقي بطبقات وسماكة وظل عميق) */
         body[data-template="3d-cards"] {
-            --radius: 14px;
+            --radius: 16px;
         }
         body[data-template="3d-cards"] .product-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            box-shadow: 0 12px 0 -4px var(--card-bg), 0 12px 0 -3px var(--border-color), 0 18px 25px rgba(0,0,0,0.14);
-            transform: translateY(-2px);
-            transition: transform 0.22s ease, box-shadow 0.22s ease;
+            position: relative;
+            background: linear-gradient(165deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 36%), var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.65);
+            border-bottom: 7px solid rgba(15, 23, 42, 0.28);
+            border-left: 4px solid rgba(15, 23, 42, 0.14);
+            border-radius: 16px;
+            box-shadow:
+                0 10px 0 rgba(15, 23, 42, 0.16),
+                0 22px 34px -8px rgba(15, 23, 42, 0.34),
+                0 6px 14px -2px rgba(15, 23, 42, 0.22),
+                inset 0 1px 0 rgba(255,255,255,0.85);
+            transform: perspective(900px) rotateX(2.2deg) translateY(-4px);
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
         }
         body[data-template="3d-cards"] .product-card:hover {
-            transform: translateY(-7px);
-            box-shadow: 0 18px 0 -4px var(--card-bg), 0 18px 0 -3px var(--border-color), 0 24px 32px rgba(0,0,0,0.18);
+            transform: perspective(900px) rotateX(0deg) translateY(-11px) scale(1.015);
+            box-shadow:
+                0 15px 0 rgba(15, 23, 42, 0.2),
+                0 32px 48px -10px rgba(15, 23, 42, 0.45),
+                0 10px 20px -4px rgba(15, 23, 42, 0.28),
+                inset 0 1px 0 rgba(255,255,255,0.95);
+        }
+        body[data-template="3d-cards"] .product-img-wrap {
+            border-bottom: 2px solid rgba(15, 23, 42, 0.12);
+            box-shadow: inset 0 -8px 16px rgba(15, 23, 42, 0.12);
         }
         body[data-template="3d-cards"] .btn-store {
-            box-shadow: 0 4px 0 rgba(0,0,0,0.28);
+            border-bottom: 4px solid rgba(0, 0, 0, 0.45) !important;
+            box-shadow: 0 7px 14px rgba(15, 23, 42, 0.32), inset 0 1px 0 rgba(255,255,255,0.35) !important;
+            transform: translateY(-1px);
+        }
+        body[data-template="3d-cards"] .btn-store:active {
+            transform: translateY(2px);
+            border-bottom-width: 1px !important;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25) !important;
         }
 
         /* T6: Frameless Centered (بدون مربع للكارت، صورة فوق والكلام في النص تحتها) */
@@ -620,6 +642,148 @@
             .admin-workspace.active { grid-template-columns: 1fr; }
             .admin-sidebar { flex-direction: row; overflow-x: auto; }
         }
+
+        /* Custom Add-to-Cart Button Size & Shape Overrides */
+        .btn-store.btn-sz-sm { padding: 5px 10px; font-size: 11.5px; }
+        .btn-store.btn-sz-md { padding: 9px 16px; font-size: 13.5px; }
+        .btn-store.btn-sz-lg { padding: 13px 22px; font-size: 15.5px; }
+
+        .btn-store.btn-shp-square { border-radius: 0px !important; }
+        .btn-store.btn-shp-soft { border-radius: 8px !important; }
+        .btn-store.btn-shp-heavy { border-radius: 20px !important; }
+        .btn-store.btn-shp-pill { border-radius: 999px !important; }
+
+        /* Visual Category Image Cards */
+        .visual-cats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .visual-cat-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+        .visual-cat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+        }
+        .visual-cat-card.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+        .visual-cat-img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            display: block;
+            background: rgba(148, 163, 184, 0.15);
+        }
+        .visual-cat-title {
+            padding: 8px 10px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        /* Multi-image thumbs inside product card */
+        .product-thumbs-bar {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .product-thumb-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1.5px solid var(--border-color);
+            cursor: pointer;
+            opacity: 0.75;
+            transition: 0.15s;
+        }
+        .product-thumb-dot.active, .product-thumb-dot:hover {
+            opacity: 1;
+            border-color: var(--primary);
+            transform: scale(1.06);
+        }
+
+        /* Storefront Dynamic Footer */
+        .store-footer {
+            margin-top: 40px;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 32px 0 20px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+            margin-bottom: 24px;
+        }
+        .footer-col h4 {
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        .footer-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            font-size: 13px;
+        }
+        .footer-list a, .footer-list button {
+            color: var(--text);
+            text-decoration: none;
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            text-align: right;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .footer-list a:hover, .footer-list button:hover {
+            color: var(--secondary);
+        }
+        .social-links-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .social-icon-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            background: var(--bg);
+            color: var(--text);
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+        .social-icon-btn:hover {
+            background: var(--primary);
+            color: #ffffff;
+        }
+        .footer-bottom {
+            border-top: 1px solid var(--border-color);
+            padding-top: 14px;
+            text-align: center;
+            font-size: 12.5px;
+            opacity: 0.75;
+        }
     </style>
 </head>
 <body data-template="soft-curve">
@@ -654,6 +818,7 @@
         </header>
 
         <main id="storefrontSections" class="container"></main>
+        <footer id="storefrontFooter" class="store-footer" style="display:none;"></footer>
     </div>
 
     <!-- ===================================================================== -->
@@ -742,13 +907,39 @@
                 </div>
             </div>
 
+                <div class="admin-card">
+                    <h4>4. تخصيص شكل وحجم زرار الشراء (أضف للسلة)</h4>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>حجم الزرار</label>
+                            <select id="inpBtnSize" class="form-control" onchange="syncBtnStyle()">
+                                <option value="sm">صغير (Small)</option>
+                                <option value="md" selected>متوسط (Medium)</option>
+                                <option value="lg">كبير (Large)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>حواف الزرار (مستقلة عن شكل التمبلت)</label>
+                            <select id="inpBtnShape" class="form-control" onchange="syncBtnStyle()">
+                                <option value="inherit">يتبع التمبلت الحالي</option>
+                                <option value="square">مربع حاد (0px)</option>
+                                <option value="soft">كيرف خفيف (8px)</option>
+                                <option value="heavy">كيرف عريض (20px)</option>
+                                <option value="pill">دائري / Pill</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- CATEGORIES & PRODUCTS -->
             <div id="t-catalog" class="admin-panel">
                 <div class="admin-card">
-                    <h4>الأقسام (Categories)</h4>
-                    <div style="display:flex; gap:8px; margin-bottom:12px;">
-                        <input type="text" id="newCatInput" class="form-control" placeholder="اسم القسم...">
-                        <button class="btn btn-admin" onclick="addCat()">إضافة قسم</button>
+                    <h4>الأقسام (Categories) — يمكن إضافة صورة للقسم ليكون كارتاً يفتح منتجاته</h4>
+                    <div class="form-grid" style="margin-bottom:10px;">
+                        <div class="form-group" style="margin:0;"><label>اسم القسم *</label><input type="text" id="newCatInput" class="form-control" placeholder="اسم القسم..."></div>
+                        <div class="form-group" style="margin:0;"><label>رابط صورة القسم (اختياري)</label><input type="text" id="newCatImg" class="form-control" placeholder="https://... صورة القسم"></div>
+                        <div class="form-group" style="margin:0; justify-content:flex-end;"><button class="btn btn-admin" onclick="addCat()">إضافة قسم</button></div>
                     </div>
                     <div id="catsAdminList" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
                 </div>
@@ -834,6 +1025,48 @@
                 </div>
             </div>
 
+                <div class="admin-card">
+                    <h4>بناء الفوتر (Footer) وإضافة أي عناصر أو أقسام أو سوشيال ميديا</h4>
+                    <div class="form-grid">
+                        <div class="form-group"><label>نص نبذة عن المتجر في الفوتر</label><input type="text" id="fAbout" class="form-control" oninput="syncFooterSettings()"></div>
+                        <div class="form-group"><label>نص حقوق الملكية أسفل الفوتر</label><input type="text" id="fCopy" class="form-control" oninput="syncFooterSettings()"></div>
+                        <div class="form-group">
+                            <label><input type="checkbox" id="fShowCats" onchange="syncFooterSettings()"> إظهار الأقسام (Categories) داخل الفوتر</label>
+                        </div>
+                    </div>
+
+                    <hr style="margin:12px 0; border:none; border-top:1px solid #e2e8f0;">
+                    <h5 style="margin-bottom:8px;">إضافة بلوك/عمود مخصص أو روابط داخل الفوتر</h5>
+                    <div class="form-grid">
+                        <div class="form-group"><label>عنوان العمود / القسم</label><input type="text" id="fBlockTitle" class="form-control" placeholder="مثال: خدمة العملاء أو سياسة الاستبدال"></div>
+                        <div class="form-group"><label>نص أو عناصر (كل سطر عنصر — أو اكتب النص|الرابط)</label><textarea id="fBlockItems" class="form-control" rows="2" placeholder="توصيل خلال 48 ساعة&#10;واتساب الدعم|https://wa.me/201000000000"></textarea></div>
+                    </div>
+                    <button class="btn btn-sm btn-admin" style="margin-bottom:12px;" onclick="addFooterBlock()">+ إضافة عمود للفوتر</button>
+                    <div id="footerBlocksAdminList" style="margin-bottom:14px;"></div>
+
+                    <hr style="margin:12px 0; border:none; border-top:1px solid #e2e8f0;">
+                    <h5 style="margin-bottom:8px;">روابط السوشيال ميديا (تظهر كأيقونات وتفتح الرابط مباشرة)</h5>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>المنصة / الأيقونة</label>
+                            <select id="fSocialType" class="form-control">
+                                <option value="whatsapp">WhatsApp</option>
+                                <option value="instagram">Instagram</option>
+                                <option value="facebook">Facebook</option>
+                                <option value="tiktok">TikTok</option>
+                                <option value="youtube">YouTube</option>
+                                <option value="phone">اتصال هاتفي / تيليجرام</option>
+                                <option value="link">رابط عام</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>الاسم الظاهر (اختياري)</label><input type="text" id="fSocialLabel" class="form-control" placeholder="مثال: واتساب المتجر"></div>
+                        <div class="form-group"><label>الرابط (URL)</label><input type="text" id="fSocialUrl" class="form-control" placeholder="https://..."></div>
+                    </div>
+                    <button class="btn btn-sm btn-admin" style="margin-bottom:10px;" onclick="addFooterSocial()">+ إضافة أيقونة سوشيال</button>
+                    <div id="footerSocialsAdminList"></div>
+                </div>
+            </div>
+
             <!-- ACCOUNTS SIGN UP & PASSWORD RESET -->
             <div id="t-accounts" class="admin-panel">
                 <div class="admin-card">
@@ -845,6 +1078,16 @@
                         <div class="form-group"><label>كلمة المرور *</label><input type="text" id="accPass" class="form-control"></div>
                     </div>
                     <button class="btn btn-admin" onclick="createClientAccount()">إنشاء الحساب</button>
+                </div>
+
+                <div class="admin-card">
+                    <h4>طلبات تغيير كلمة المرور المعلقة (بانتظار موافقتك)</h4>
+                    <div style="overflow-x:auto;">
+                        <table class="table">
+                            <thead><tr><th>المتجر</th><th>الإيميل</th><th>رقم التحقق</th><th>الباسوورد الجديد</th><th>وقت الطلب</th><th>إجراء</th></tr></thead>
+                            <tbody id="resetRequestsBody"></tbody>
+                        </table>
+                    </div>
                 </div>
 
                 <div class="admin-card">
@@ -861,7 +1104,7 @@
                     <h4>طلبات تغيير كلمة المرور المعلقة (بانتظار موافقتك)</h4>
                     <div style="overflow-x:auto;">
                         <table class="table">
-                            <thead><tr><th>المتجر</th><th>الإيميل</th><th>رقم التحقق</th><th>حالة الكود</th><th>الباسوورد الجديد</th><th>وقت الطلب</th><th>إجراء</th></tr></thead>
+                            <thead><tr><th>المتجر</th><th>الإيميل</th><th>رقم التحقق</th><th>الباسوورد الجديد</th><th>وقت الطلب</th><th>إجراء</th></tr></thead>
                             <tbody id="resetRequestsBody"></tbody>
                         </table>
                     </div>
@@ -890,16 +1133,11 @@
             </div>
 
             <div id="forgotFormBox" style="display:none;">
-                <p style="font-size:12.5px; color:#475569; margin-bottom:10px;">أرسل كود/رابط تحقق عبر Supabase إلى بريدك الإلكتروني، ثم أرسل الطلب للأدمن لاعتماده.</p>
+                <p style="font-size:12.5px; color:#475569; margin-bottom:12px;">سيتم إرسال طلب تغيير كلمة المرور إلى الأدمن لمراجعته وتأكيد هويتك قبل تطبيق كلمة المرور الجديدة.</p>
                 <div class="form-group"><label>البريد الإلكتروني للحساب</label><input type="email" id="forgotEmail" class="form-control"></div>
-                <div class="form-group"><label>رقم الموبايل للتحقق</label><input type="tel" id="forgotPhone" class="form-control"></div>
-                <div class="form-group"><label>كود التحقق OTP (من الإيميل)</label><input type="text" id="forgotOtpCode" class="form-control" placeholder="مثال: 123456"></div>
+                <div class="form-group"><label>رقم الموبايل للتواصل والتحقق</label><input type="tel" id="forgotPhone" class="form-control"></div>
                 <div class="form-group"><label>كلمة المرور الجديدة المطلوبة</label><input type="password" id="forgotNewPass" class="form-control"></div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-                    <button type="button" class="btn btn-outline btn-sm" onclick="sendSupabaseResetCode()">إرسال كود Supabase</button>
-                    <button type="button" class="btn btn-outline btn-sm" onclick="verifySupabaseOtpCode()">تأكيد الكود</button>
-                </div>
-                <button class="btn btn-admin" style="width:100%; margin-bottom:8px;" onclick="doForgotPassword()">إرسال طلب تغيير كلمة المرور للأدمن</button>
+                <button class="btn btn-admin" style="width:100%; margin-bottom:8px;" onclick="doForgotPassword()">إرسال طلب تغيير كلمة المرور</button>
                 <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="toggleForgotBox(false)">العودة لتسجيل الدخول</button>
             </div>
             </div>
@@ -931,7 +1169,13 @@
                 <div class="form-group"><label>السعر</label><input type="number" id="pPrice" class="form-control"></div>
                 <div class="form-group"><label>سعر العرض (Sale)</label><input type="number" id="pSale" class="form-control"></div>
             </div>
-            <div class="form-group"><label>رابط الصورة</label><input type="text" id="pImg" class="form-control"></div>
+            <div class="form-grid">
+                <div class="form-group"><label>الصورة الأساسية (1) *</label><input type="text" id="pImg" class="form-control" placeholder="https://..."></div>
+                <div class="form-group"><label>صورة إضافية (2)</label><input type="text" id="pImg2" class="form-control" placeholder="اختياري"></div>
+                <div class="form-group"><label>صورة إضافية (3)</label><input type="text" id="pImg3" class="form-control" placeholder="اختياري"></div>
+                <div class="form-group"><label>صورة إضافية (4)</label><input type="text" id="pImg4" class="form-control" placeholder="اختياري"></div>
+            </div>
+            <div class="form-group"><label>نص بادج Sale المخصص (اختياري — مثال: Sale 25% أو خصم خاص)</label><input type="text" id="pSaleBadge" class="form-control" placeholder="لو تركته فارغاً يحسب نسبة الخصم تلقائياً"></div>
             <div style="display:flex; gap:8px; justify-content:flex-end;">
                 <button class="btn btn-outline" onclick="closeModal('prodModal')">إلغاء</button>
                 <button class="btn btn-admin" onclick="saveProd()">حفظ</button>
@@ -1020,7 +1264,16 @@
                     text_color: '#0f172a',
                     btn_bg_color: '#1e293b',
                     btn_text_color: '#ffffff',
+                    btn_size: 'md',
+                    btn_shape: 'inherit',
                     font_family: 'Cairo',
+                    footer_config: {
+                        about_text: '',
+                        copyright_text: '',
+                        show_categories: true,
+                        blocks: [],
+                        socials: []
+                    },
                     payment_config: {
                         cod_enabled: true,
                         instapay_enabled: false,
@@ -1158,56 +1411,13 @@
             document.getElementById('authModalTitle').textContent = showForgot ? 'استعادة كلمة المرور' : 'تسجيل الدخول';
         }
 
-        let otpVerifiedEmail = '';
-
-        async function sendSupabaseResetCode() {
-            const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
-            if (!email) return toast('أدخل البريد الإلكتروني أولاً');
-            if (!state.sb) return toast('اربط Supabase أولاً من لوحة الأدمن');
-            try {
-                const { error } = await state.sb.auth.signInWithOtp({
-                    email,
-                    options: { shouldCreateUser: false }
-                });
-                if (error) {
-                    const { error: recErr } = await state.sb.auth.resetPasswordForEmail(email, {
-                        redirectTo: window.location.href
-                    });
-                    if (recErr) return toast('تعذر الإرسال: ' + recErr.message);
-                    return toast('تم إرسال رابط الاستعادة عبر Supabase Auth');
-                }
-                toast('تم إرسال كود OTP إلى إيميلك عبر Supabase');
-            } catch (e) {
-                toast('خطأ في الاتصال بـ Supabase Auth');
-            }
-        }
-
-        async function verifySupabaseOtpCode() {
-            const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
-            const token = document.getElementById('forgotOtpCode').value.trim();
-            if (!email || !token) return toast('أدخل الإيميل وكود OTP');
-            if (!state.sb) return toast('اربط Supabase أولاً');
-            try {
-                const { error } = await state.sb.auth.verifyOtp({
-                    email,
-                    token,
-                    type: 'email'
-                });
-                if (error) return toast('الكود غير صحيح أو منتهي: ' + error.message);
-                otpVerifiedEmail = email;
-                toast('تم التحقق من كود OTP بنجاح');
-            } catch (e) {
-                toast('تعذر التحقق من الكود');
-            }
-        }
-
         function doForgotPassword() {
             const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
             const phone = document.getElementById('forgotPhone').value.trim();
             const newPass = document.getElementById('forgotNewPass').value.trim();
             if (!email || !newPass) return toast('أدخل الإيميل وكلمة المرور الجديدة');
 
-            const target = state.stores.find(st => st.owner_email.toLowerCase() === email);
+            const target = state.stores.find(st => (st.owner_email || '').trim().toLowerCase() === email);
             if (!target) return toast('هذا الإيميل غير مسجل في النظام');
 
             if (!Array.isArray(target.password_reset_requests)) {
@@ -1218,14 +1428,12 @@
             if (existingPending) {
                 existingPending.requested_password = newPass;
                 existingPending.verify_phone = phone || existingPending.verify_phone || '';
-                existingPending.otp_verified = existingPending.otp_verified || (otpVerifiedEmail === target.owner_email);
                 existingPending.requested_at = new Date().toLocaleString('ar-EG');
             } else {
                 target.password_reset_requests.unshift({
                     id: 'rst-' + Date.now(),
                     email: target.owner_email,
                     verify_phone: phone,
-                    otp_verified: otpVerifiedEmail === target.owner_email,
                     requested_password: newPass,
                     requested_at: new Date().toLocaleString('ar-EG'),
                     status: 'pending'
@@ -1235,73 +1443,11 @@
             saveState();
             document.getElementById('forgotEmail').value = '';
             document.getElementById('forgotPhone').value = '';
-            document.getElementById('forgotOtpCode').value = '';
             document.getElementById('forgotNewPass').value = '';
             toggleForgotBox(false);
             toast('تم إرسال الطلب للأدمن؛ سيتم تفعيل الباسوورد بعد موافقتك');
         }
 
-        function approveResetRequest(storeId, reqId) {
-            if (state.user?.role !== 'super') return;
-            const st = state.stores.find(x => x.id === storeId);
-            if (!st || !Array.isArray(st.password_reset_requests)) return;
-            const req = st.password_reset_requests.find(r => r.id === reqId && r.status === 'pending');
-            if (!req) return;
-
-            st.owner_password = req.requested_password;
-            req.status = 'approved';
-            req.reviewed_at = new Date().toLocaleString('ar-EG');
-            saveState();
-            renderAdmin();
-            toast('تم قبول الطلب وتحديث كلمة مرور العميل');
-        }
-
-        function rejectResetRequest(storeId, reqId) {
-            if (state.user?.role !== 'super') return;
-            const st = state.stores.find(x => x.id === storeId);
-            if (!st || !Array.isArray(st.password_reset_requests)) return;
-            const req = st.password_reset_requests.find(r => r.id === reqId && r.status === 'pending');
-            if (!req) return;
-
-            req.status = 'rejected';
-            req.reviewed_at = new Date().toLocaleString('ar-EG');
-            saveState();
-            renderAdmin();
-            toast('تم رفض طلب تغيير كلمة المرور');
-        }
-
-        function renderResetRequests() {
-            const tbody = document.getElementById('resetRequestsBody');
-            if (!tbody) return;
-            const pendingRows = [];
-            state.stores.forEach(st => {
-                (st.password_reset_requests || []).forEach(r => {
-                    if (r.status === 'pending') {
-                        pendingRows.push({ store: st, req: r });
-                    }
-                });
-            });
-
-            if (!pendingRows.length) {
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">لا توجد طلبات تغيير باسوورد معلقة حالياً</td></tr>';
-                return;
-            }
-
-            tbody.innerHTML = pendingRows.map(({ store, req }) => `
-                <tr>
-                    <td><strong>${store.name || store.slug}</strong></td>
-                    <td>${req.email}</td>
-                    <td>${req.verify_phone ? `<code>${req.verify_phone}</code>` : '<span style="color:#94a3b8;">-</span>'}</td>
-                    <td>${req.otp_verified ? '<span style="color:#16a34a;font-weight:700;">✔ مؤكد OTP</span>' : '<span style="color:#ca8a04;">بدون OTP</span>'}</td>
-                    <td><code>${req.requested_password}</code></td>
-                    <td><small>${req.requested_at}</small></td>
-                    <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                        <button class="btn btn-sm btn-admin" onclick="approveResetRequest('${store.id}', '${req.id}')">Accept</button>
-                        <button class="btn btn-sm btn-danger" onclick="rejectResetRequest('${store.id}', '${req.id}')">Reject</button>
-                    </td>
-                </tr>
-            `).join('');
-        }
         function approveResetRequest(storeId, reqId) {
             if (state.user?.role !== 'super') return;
             const st = state.stores.find(x => x.id === storeId);
@@ -1352,7 +1498,7 @@
                 <tr>
                     <td><strong>${store.name || store.slug}</strong></td>
                     <td>${req.email}</td>
-                    <td>${req.verify_phone ? `<code>${req.verify_phone}</code>` : '<span style="color:#94a3b8;">غير مضاف</span>'}</td>
+                    <td>${req.verify_phone ? `<code>${req.verify_phone}</code>` : '<span style="color:#94a3b8;">-</span>'}</td>
                     <td><code>${req.requested_password}</code></td>
                     <td><small>${req.requested_at}</small></td>
                     <td style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1375,10 +1521,10 @@
         }
 
         function doLogin() {
-            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-            const pass = document.getElementById('loginPass').value.trim();
+            const email = (document.getElementById('loginEmail').value || '').trim().toLowerCase();
+            const pass = (document.getElementById('loginPass').value || '').trim();
 
-            if (email === SUPER_EMAIL && pass === SUPER_PASS) {
+            if (email === SUPER_EMAIL.toLowerCase() && pass === SUPER_PASS) {
                 state.user = { email, role: 'super' };
                 enterAdmin();
                 return;
@@ -1515,6 +1661,41 @@
             }
         }
 
+        function getProductImages(p) {
+            const list = [];
+            if (Array.isArray(p.images) && p.images.length) {
+                p.images.filter(Boolean).forEach(u => { if (!list.includes(u)) list.push(u); });
+            }
+            if (p.image_url && !list.includes(p.image_url)) list.unshift(p.image_url);
+            return list.slice(0, 4);
+        }
+
+        function setProdActiveImg(prodId, idx) {
+            const imgEl = document.getElementById('prodMainImg-' + prodId);
+            const s = getStore();
+            const p = s.products.find(x => x.id === prodId);
+            if (!p || !imgEl) return;
+            const imgs = getProductImages(p);
+            if (imgs[idx]) {
+                imgEl.src = imgs[idx];
+                const dots = document.querySelectorAll('.thumb-dot-' + prodId);
+                dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+            }
+        }
+
+        function getSocialIconName(type) {
+            const map = {
+                whatsapp: 'message-circle',
+                instagram: 'instagram',
+                facebook: 'facebook',
+                tiktok: 'video',
+                youtube: 'youtube',
+                phone: 'phone',
+                link: 'link'
+            };
+            return map[type] || 'share-2';
+        }
+
         function renderStore() {
             const s = getStore();
             const root = document.getElementById('storefrontSections');
@@ -1532,11 +1713,30 @@
                 `;
             }
 
+            const visualCats = s.categories.filter(c => c.image_url);
+            if (visualCats.length) {
+                html += `
+                    <section style="margin-top:14px;">
+                        <div class="visual-cats-grid">
+                            ${visualCats.map(c => `
+                                <div class="visual-cat-card ${state.selectedCategory === c.id && !state.onlySale ? 'active' : ''}" onclick="selectCategory('${c.id}')">
+                                    <img class="visual-cat-img" src="${c.image_url}" alt="${c.name}">
+                                    <div class="visual-cat-title">${c.name}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                `;
+            }
+
             const filtered = s.products.filter(p => {
                 const matchCat = state.selectedCategory === 'all' || p.category_id === state.selectedCategory;
                 const matchSale = !state.onlySale || (p.sale_price && Number(p.sale_price) < Number(p.price));
                 return matchCat && matchSale;
             });
+
+            const szClass = 'btn-sz-' + (s.btn_size || 'md');
+            const shpClass = (s.btn_shape && s.btn_shape !== 'inherit') ? ('btn-shp-' + s.btn_shape) : '';
 
             html += `
                 <section class="catalog-section">
@@ -1555,14 +1755,22 @@
                             ${filtered.map(p => {
                                 const cat = s.categories.find(c => c.id === p.category_id);
                                 const hasSale = p.sale_price && Number(p.sale_price) < Number(p.price);
+                                const pct = hasSale ? Math.max(1, Math.round(((Number(p.price) - Number(p.sale_price)) / Number(p.price)) * 100)) : 0;
+                                const badgeText = hasSale ? (p.sale_badge_text && p.sale_badge_text.trim() ? p.sale_badge_text.trim() : `Sale -${pct}%`) : '';
+                                const imgs = getProductImages(p);
                                 return `
                                     <div class="product-card">
                                         <div class="product-img-wrap">
-                                            ${p.image_url ? `<img src="${p.image_url}" alt="${p.name}">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:0.4;">بدون صورة</div>`}
-                                            ${hasSale ? `<span class="sale-tag">Sale</span>` : ''}
+                                            ${imgs.length ? `<img id="prodMainImg-${p.id}" src="${imgs[0]}" alt="${p.name}">` : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:0.4;">بدون صورة</div>`}
+                                            ${hasSale ? `<span class="sale-tag">${badgeText}</span>` : ''}
                                         </div>
                                         <div class="product-body">
                                             <div>
+                                                ${imgs.length > 1 ? `
+                                                    <div class="product-thumbs-bar">
+                                                        ${imgs.map((u, idx) => `<img src="${u}" class="product-thumb-dot thumb-dot-${p.id} ${idx === 0 ? 'active' : ''}" onclick="setProdActiveImg('${p.id}', ${idx})" alt="">`).join('')}
+                                                    </div>
+                                                ` : ''}
                                                 ${cat ? `<div class="product-cat-label">${cat.name}</div>` : ''}
                                                 <div class="product-name">${p.name}</div>
                                                 <div class="product-price-row">
@@ -1570,7 +1778,7 @@
                                                     ${hasSale ? `<span class="price-was">${p.price} ج.م</span>` : ''}
                                                 </div>
                                             </div>
-                                            <button class="btn btn-store" style="width:100%;" onclick="addToCart('${p.id}')" ${p.stock <= 0 ? 'disabled' : ''}>
+                                            <button class="btn btn-store ${szClass} ${shpClass}" style="width:100%;" onclick="addToCart('${p.id}')" ${p.stock <= 0 ? 'disabled' : ''}>
                                                 ${p.stock > 0 ? 'أضف للسلة' : 'غير متوفر'}
                                             </button>
                                         </div>
@@ -1583,7 +1791,86 @@
             `;
 
             root.innerHTML = html;
+            renderFooter();
             lucide.createIcons();
+        }
+
+        function renderFooter() {
+            const s = getStore();
+            const fc = s.footer_config || {};
+            const footerEl = document.getElementById('storefrontFooter');
+            if (!footerEl) return;
+
+            const blocks = Array.isArray(fc.blocks) ? fc.blocks : [];
+            const socials = Array.isArray(fc.socials) ? fc.socials : [];
+            const showCats = fc.show_categories !== false && s.categories.length > 0;
+            const hasContent = !!(fc.about_text || fc.copyright_text || showCats || blocks.length || socials.length);
+
+            if (!hasContent) {
+                footerEl.style.display = 'none';
+                footerEl.innerHTML = '';
+                return;
+            }
+
+            footerEl.style.display = 'block';
+            let colsHtml = '';
+
+            if (fc.about_text || socials.length) {
+                colsHtml += `
+                    <div class="footer-col">
+                        <h4>${s.name || 'المتجر'}</h4>
+                        ${fc.about_text ? `<p style="font-size:13px; line-height:1.7; opacity:0.85;">${fc.about_text}</p>` : ''}
+                        ${socials.length ? `
+                            <div class="social-links-row">
+                                ${socials.map(sc => `
+                                    <a href="${sc.url || '#'}" target="_blank" rel="noopener" class="social-icon-btn">
+                                        <i data-lucide="${getSocialIconName(sc.type)}" style="width:15px;height:15px;"></i>
+                                        <span>${sc.label || sc.type}</span>
+                                    </a>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            if (showCats) {
+                colsHtml += `
+                    <div class="footer-col">
+                        <h4>الأقسام</h4>
+                        <ul class="footer-list">
+                            <li><button onclick="selectCategory('all'); window.scrollTo({top:0,behavior:'smooth'})">جميع المنتجات</button></li>
+                            ${s.categories.map(c => `
+                                <li><button onclick="selectCategory('${c.id}'); window.scrollTo({top:0,behavior:'smooth'})">${c.name}</button></li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            blocks.forEach(b => {
+                const lines = (b.items || []).map(line => {
+                    const parts = line.split('|');
+                    const txt = (parts[0] || '').trim();
+                    const href = (parts[1] || '').trim();
+                    if (!txt) return '';
+                    return href ? `<li><a href="${href}" target="_blank" rel="noopener">${txt}</a></li>` : `<li><span>${txt}</span></li>`;
+                }).filter(Boolean).join('');
+
+                colsHtml += `
+                    <div class="footer-col">
+                        <h4>${b.title}</h4>
+                        <ul class="footer-list">${lines}</ul>
+                    </div>
+                `;
+            });
+
+            footerEl.innerHTML = `
+                <div class="container">
+                    <div class="footer-grid">${colsHtml}</div>
+                    ${fc.copyright_text ? `<div class="footer-bottom">${fc.copyright_text}</div>` : ''}
+                </div>
+            `;
         }
 
         function selectCategory(catId) {
@@ -1658,9 +1945,30 @@
             document.getElementById('cPrimary').value = s.primary_color;
             document.getElementById('cSec').value = s.secondary_color;
 
+            document.getElementById('inpBtnSize').value = s.btn_size || 'md';
+            document.getElementById('inpBtnShape').value = s.btn_shape || 'inherit';
             document.getElementById('inpName').value = s.name;
             document.getElementById('inpLogo').value = s.logo_url;
             document.getElementById('inpFont').value = s.font_family;
+
+            const fc = s.footer_config || { about_text: '', copyright_text: '', show_categories: true, blocks: [], socials: [] };
+            document.getElementById('fAbout').value = fc.about_text || '';
+            document.getElementById('fCopy').value = fc.copyright_text || '';
+            document.getElementById('fShowCats').checked = fc.show_categories !== false;
+
+            document.getElementById('footerBlocksAdminList').innerHTML = (fc.blocks || []).map(b => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; margin-bottom:6px;">
+                    <div><strong>${b.title}</strong> — <small>${(b.items || []).length} عناصر</small></div>
+                    <button class="btn btn-sm btn-danger" onclick="delFooterBlock('${b.id}')">حذف</button>
+                </div>
+            `).join('');
+
+            document.getElementById('footerSocialsAdminList').innerHTML = (fc.socials || []).map(sc => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:7px; margin-bottom:6px;">
+                    <div><strong>${sc.type}</strong> — <span>${sc.label || sc.url}</span></div>
+                    <button class="btn btn-sm btn-danger" onclick="delFooterSocial('${sc.id}')">حذف</button>
+                </div>
+            `).join('');
 
             document.getElementById('inpAnn').value = s.announcement_text;
             document.getElementById('inpHeroT').value = s.hero_title;
@@ -1722,6 +2030,7 @@
             `).join('');
 
             // Pending Password Reset Requests & Accounts
+            renderResetRequests();
             renderResetRequests();
             document.getElementById('accountsBody').innerHTML = state.stores.map(st => `
                 <tr>
@@ -1806,11 +2115,20 @@
             toast('تم حفظ ونشر التعديلات');
         }
 
+        function syncBtnStyle() {
+            const s = getStore();
+            s.btn_size = document.getElementById('inpBtnSize').value || 'md';
+            s.btn_shape = document.getElementById('inpBtnShape').value || 'inherit';
+            renderStore();
+        }
+
         function addCat() {
             const val = document.getElementById('newCatInput').value.trim();
+            const img = document.getElementById('newCatImg').value.trim();
             if (!val) return;
-            getStore().categories.push({ id: 'cat-' + Date.now(), name: val });
+            getStore().categories.push({ id: 'cat-' + Date.now(), name: val, image_url: img });
             document.getElementById('newCatInput').value = '';
+            document.getElementById('newCatImg').value = '';
             saveState();
             renderAdmin();
         }
@@ -1826,20 +2144,29 @@
             document.getElementById('pCat').innerHTML = `<option value="">بدون قسم</option>` + s.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
             if (id) {
                 const p = s.products.find(x => x.id === id);
+                const imgs = getProductImages(p);
                 document.getElementById('editProdId').value = p.id;
                 document.getElementById('pName').value = p.name;
                 document.getElementById('pCat').value = p.category_id || '';
                 document.getElementById('pStock').value = p.stock;
                 document.getElementById('pPrice').value = p.price;
                 document.getElementById('pSale').value = p.sale_price || '';
-                document.getElementById('pImg').value = p.image_url || '';
+                document.getElementById('pSaleBadge').value = p.sale_badge_text || '';
+                document.getElementById('pImg').value = imgs[0] || p.image_url || '';
+                document.getElementById('pImg2').value = imgs[1] || '';
+                document.getElementById('pImg3').value = imgs[2] || '';
+                document.getElementById('pImg4').value = imgs[3] || '';
             } else {
                 document.getElementById('editProdId').value = '';
                 document.getElementById('pName').value = '';
                 document.getElementById('pStock').value = 1;
                 document.getElementById('pPrice').value = '';
                 document.getElementById('pSale').value = '';
+                document.getElementById('pSaleBadge').value = '';
                 document.getElementById('pImg').value = '';
+                document.getElementById('pImg2').value = '';
+                document.getElementById('pImg3').value = '';
+                document.getElementById('pImg4').value = '';
             }
             openModal('prodModal');
         }
@@ -1847,6 +2174,13 @@
         function saveProd() {
             const s = getStore();
             const id = document.getElementById('editProdId').value;
+            const imgs = [
+                document.getElementById('pImg').value.trim(),
+                document.getElementById('pImg2').value.trim(),
+                document.getElementById('pImg3').value.trim(),
+                document.getElementById('pImg4').value.trim()
+            ].filter(Boolean);
+
             const obj = {
                 id: id || 'p-' + Date.now(),
                 name: document.getElementById('pName').value.trim(),
@@ -1854,7 +2188,9 @@
                 stock: Number(document.getElementById('pStock').value || 0),
                 price: Number(document.getElementById('pPrice').value || 0),
                 sale_price: document.getElementById('pSale').value ? Number(document.getElementById('pSale').value) : null,
-                image_url: document.getElementById('pImg').value.trim()
+                sale_badge_text: document.getElementById('pSaleBadge').value.trim(),
+                image_url: imgs[0] || '',
+                images: imgs
             };
             if (!obj.name || !obj.price) return toast('أدخل الاسم والسعر');
             if (id) {
@@ -1866,6 +2202,62 @@
             saveState();
             renderAdmin();
             closeModal('prodModal');
+        }
+
+        function syncFooterSettings() {
+            const s = getStore();
+            if (!s.footer_config) s.footer_config = { about_text: '', copyright_text: '', show_categories: true, blocks: [], socials: [] };
+            s.footer_config.about_text = document.getElementById('fAbout').value;
+            s.footer_config.copyright_text = document.getElementById('fCopy').value;
+            s.footer_config.show_categories = document.getElementById('fShowCats').checked;
+            renderFooter();
+        }
+
+        function addFooterBlock() {
+            const s = getStore();
+            if (!s.footer_config) s.footer_config = { about_text: '', copyright_text: '', show_categories: true, blocks: [], socials: [] };
+            const title = document.getElementById('fBlockTitle').value.trim();
+            const rawItems = document.getElementById('fBlockItems').value.split('\n').map(x => x.trim()).filter(Boolean);
+            if (!title && !rawItems.length) return toast('أدخل عنواناً أو عناصر للفوتر');
+            s.footer_config.blocks.push({ id: 'fb-' + Date.now(), title: title || 'معلومات', items: rawItems });
+            document.getElementById('fBlockTitle').value = '';
+            document.getElementById('fBlockItems').value = '';
+            saveState();
+            renderAdmin();
+            renderFooter();
+        }
+
+        function delFooterBlock(id) {
+            const s = getStore();
+            if (!s.footer_config) return;
+            s.footer_config.blocks = (s.footer_config.blocks || []).filter(b => b.id !== id);
+            saveState();
+            renderAdmin();
+            renderFooter();
+        }
+
+        function addFooterSocial() {
+            const s = getStore();
+            if (!s.footer_config) s.footer_config = { about_text: '', copyright_text: '', show_categories: true, blocks: [], socials: [] };
+            const type = document.getElementById('fSocialType').value;
+            const label = document.getElementById('fSocialLabel').value.trim();
+            const url = document.getElementById('fSocialUrl').value.trim();
+            if (!url) return toast('أدخل رابط السوشيال ميديا');
+            s.footer_config.socials.push({ id: 'fs-' + Date.now(), type, label, url });
+            document.getElementById('fSocialLabel').value = '';
+            document.getElementById('fSocialUrl').value = '';
+            saveState();
+            renderAdmin();
+            renderFooter();
+        }
+
+        function delFooterSocial(id) {
+            const s = getStore();
+            if (!s.footer_config) return;
+            s.footer_config.socials = (s.footer_config.socials || []).filter(x => x.id !== id);
+            saveState();
+            renderAdmin();
+            renderFooter();
         }
 
         function delProd(id) {
